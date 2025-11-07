@@ -21,6 +21,12 @@ const StockChart = ({ data, patterns }) => {
 
   if (data.length === 0) return null;
 
+  // Limit data to last 1000 points for performance
+  const MAX_CHART_POINTS = 1000;
+  const limitedData = data.length > MAX_CHART_POINTS 
+    ? data.slice(-MAX_CHART_POINTS) 
+    : data;
+
   // Calculate moving averages
   const calculateSMA = (data, period) => {
     return data.map((row, index) => {
@@ -47,11 +53,11 @@ const StockChart = ({ data, patterns }) => {
     });
   };
 
-  const sma20 = showMA.sma20 ? calculateSMA(data, 20) : null;
-  const sma50 = showMA.sma50 ? calculateSMA(data, 50) : null;
-  const ema12 = showMA.ema12 ? calculateEMA(data, 12) : null;
+  const sma20 = showMA.sma20 ? calculateSMA(limitedData, 20) : null;
+  const sma50 = showMA.sma50 ? calculateSMA(limitedData, 50) : null;
+  const ema12 = showMA.ema12 ? calculateEMA(limitedData, 12) : null;
 
-  const chartData = data.map((d, index) => ({
+  const chartData = limitedData.map((d, index) => ({
     date: new Date(d.Timestamp).toLocaleDateString(),
     timestamp: d.Timestamp,
     close: parseFloat(d.Close.toFixed(2)),
@@ -86,6 +92,13 @@ const StockChart = ({ data, patterns }) => {
 
   return (
     <div className="bg-gradient-to-br from-white via-blue-50 to-purple-50 p-4 md:p-6 rounded-2xl shadow-xl border border-blue-100">
+      {data.length > MAX_CHART_POINTS && (
+        <div className="mb-4 bg-amber-50 border-l-4 border-amber-500 p-3 rounded">
+          <p className="text-sm text-amber-800">
+            <span className="font-bold">📊 Large Dataset:</span> Showing last {MAX_CHART_POINTS.toLocaleString()} of {data.length.toLocaleString()} records for optimal performance.
+          </p>
+        </div>
+      )}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 space-y-3 md:space-y-0">
         <h2 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           📈 Stock Price Chart

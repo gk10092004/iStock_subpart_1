@@ -6,9 +6,33 @@ const Stats = ({ data }) => {
   const getTotalRows = () => data.length;
   const getStartDate = () => new Date(data[0].Timestamp).toLocaleDateString();
   const getEndDate = () => new Date(data[data.length - 1].Timestamp).toLocaleDateString();
-  const getMinPrice = () => Math.min(...data.map(d => d.Low)).toFixed(2);
-  const getMaxPrice = () => Math.max(...data.map(d => d.High)).toFixed(2);
-  const getAvgVolume = () => (data.reduce((sum, d) => sum + d.Volume, 0) / data.length).toFixed(0);
+  
+  // Optimized calculations for large datasets
+  const getMinPrice = () => {
+    let min = Infinity;
+    for (let i = 0; i < data.length; i++) {
+      const low = parseFloat(data[i].Low) || 0;
+      if (low < min) min = low;
+    }
+    return min;
+  };
+  
+  const getMaxPrice = () => {
+    let max = -Infinity;
+    for (let i = 0; i < data.length; i++) {
+      const high = parseFloat(data[i].High) || 0;
+      if (high > max) max = high;
+    }
+    return max;
+  };
+  
+  const getAvgVolume = () => {
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += parseFloat(data[i].Volume) || 0;
+    }
+    return (sum / data.length).toFixed(0);
+  };
 
   return (
     <div className="bg-gradient-to-br from-white via-blue-50 to-purple-50 p-4 md:p-6 rounded-2xl shadow-xl border border-blue-100">
@@ -27,11 +51,11 @@ const Stats = ({ data }) => {
         </div>
         <div className="bg-gradient-to-br from-green-500 to-green-600 p-4 rounded-xl shadow-lg text-white transform transition-transform hover:scale-105">
           <p className="font-semibold text-green-100 text-sm">Min Price 📉</p>
-          <p className="text-2xl md:text-3xl font-bold mt-1">₹{getMinPrice()}</p>
+          <p className="text-2xl md:text-3xl font-bold mt-1">₹{getMinPrice().toFixed(2)}</p>
         </div>
         <div className="bg-gradient-to-br from-red-500 to-red-600 p-4 rounded-xl shadow-lg text-white transform transition-transform hover:scale-105">
           <p className="font-semibold text-red-100 text-sm">Max Price 📈</p>
-          <p className="text-2xl md:text-3xl font-bold mt-1">₹{getMaxPrice()}</p>
+          <p className="text-2xl md:text-3xl font-bold mt-1">₹{getMaxPrice().toFixed(2)}</p>
         </div>
         <div className="bg-gradient-to-br from-amber-500 to-amber-600 p-4 rounded-xl shadow-lg text-white transform transition-transform hover:scale-105">
           <p className="font-semibold text-amber-100 text-sm">Avg Volume 📊</p>

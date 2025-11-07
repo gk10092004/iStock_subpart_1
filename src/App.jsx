@@ -21,16 +21,22 @@ function App() {
   const [isExecuting, setIsExecuting] = useState(false);
   const [isDemoData, setIsDemoData] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isProcessing, setIsProcessing] = useState(false);
   const rowsPerPage = 100;
 
   const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
   const genAI = API_KEY ? new GoogleGenAI({ apiKey: API_KEY }) : null;
 
   const handleDataLoaded = (data) => {
-    const cleanedData = data.filter(row => row.Timestamp);
-    setAllData(cleanedData);
-    setFilteredData(cleanedData);
-    setIsDemoData(false);
+    setIsProcessing(true);
+    // Use setTimeout to allow UI to update before heavy processing
+    setTimeout(() => {
+      const cleanedData = data.filter(row => row.Timestamp);
+      setAllData(cleanedData);
+      setFilteredData(cleanedData);
+      setIsDemoData(false);
+      setIsProcessing(false);
+    }, 100);
   };
 
   const handleDateChange = (startDate, endDate) => {
@@ -211,6 +217,19 @@ Generate the code now:`;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 text-gray-800 p-4">
+      {/* Loading Overlay */}
+      {isProcessing && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+          <div className="bg-white rounded-2xl p-8 shadow-2xl max-w-md mx-4">
+            <div className="flex flex-col items-center">
+              <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-4"></div>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">Processing Data...</h3>
+              <p className="text-gray-600 text-center">Please wait while we load your CSV file.</p>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <header className="text-center mb-8">
         <h1 className="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
           📊 Stock Analysis Dashboard
